@@ -1,0 +1,1934 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduVerse 10 — Interactive Learning Hub</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brandBlue: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#2563eb',
+              600: '#1d4ed8',
+              700: '#1e40af',
+              900: '#1e3a8a',
+            },
+            brandYellow: {
+              300: '#fde047',
+              400: '#facc15',
+              500: '#eab308',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom scrollbar & smooth transitions */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.7); }
+    .flashcard-inner { transition: transform 0.5s; transform-style: preserve-3d; }
+    .flashcard-flipped .flashcard-inner { transform: rotateY(180deg); }
+    .flashcard-front, .flashcard-back { backface-visibility: hidden; }
+    .flashcard-back { transform: rotateY(180deg); }
+    .map-pin { transition: transform 0.2s ease, filter 0.2s ease; cursor: pointer; }
+    .map-pin:hover { transform: scale(1.25); filter: drop-shadow(0 0 6px #facc15); }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 selection:bg-brandYellow-400 selection:text-slate-900">
+
+  <!-- Toast Notification Container (No alert() used anywhere) -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <div class="min-h-screen flex flex-col lg:flex-row">
+    <!-- Mobile Header -->
+    <header class="lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+      <div class="flex items-center gap-2.5">
+        <button id="mobile-menu-btn" aria-label="Open Navigation" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-brandBlue-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-xl bg-brandBlue-600 text-brandYellow-400 font-extrabold flex items-center justify-center shadow-sm">E10</span>
+          <span class="font-bold tracking-tight text-base">EduVerse <span class="text-brandBlue-600 dark:text-brandYellow-400">10</span></span>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="mobile-xp-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-brandYellow-400/20 text-brandBlue-700 dark:text-brandYellow-300 border border-brandYellow-400/40">0 XP</span>
+        <button id="theme-toggle-mobile" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200" title="Toggle Theme">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-72 transform -translate-x-full lg:translate-x-0 lg:static lg:inset-auto bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col transition-transform duration-200 ease-in-out">
+      <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-3 cursor-pointer" onclick="navigateTo('dashboard')">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brandBlue-600 to-brandBlue-800 text-brandYellow-400 font-extrabold text-lg flex items-center justify-center shadow-md">
+            E10
+          </div>
+          <div>
+            <h1 class="font-extrabold text-lg leading-tight tracking-tight">EduVerse <span class="text-brandBlue-600 dark:text-brandYellow-400">10</span></h1>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">10 Platforms • 1 Local Hub</p>
+          </div>
+        </div>
+        <button id="close-sidebar-btn" class="lg:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Nav Links -->
+      <nav id="nav-list" class="flex-1 overflow-y-auto p-3 space-y-1">
+        <!-- Populated dynamically via JS -->
+      </nav>
+
+      <!-- Sidebar Footer -->
+      <div class="p-4 border-t border-slate-200 dark:border-slate-800 space-y-3 bg-slate-50/70 dark:bg-slate-900/70">
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-slate-500 dark:text-slate-400 font-medium">Mastery Progress</span>
+          <span id="sidebar-xp" class="font-bold text-brandBlue-600 dark:text-brandYellow-400">0 XP</span>
+        </div>
+        <div class="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+          <div id="sidebar-progress-bar" class="h-full bg-gradient-to-r from-brandBlue-600 to-brandYellow-400 transition-all duration-300" style="width: 10%"></div>
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button id="theme-toggle-desktop" class="flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-brandBlue-500 transition">
+            <span id="theme-label">Dark Mode</span>
+          </button>
+          <button onclick="resetAllProgress()" class="py-2 px-3 rounded-xl text-xs font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/50 transition" title="Reset Local Data">
+            Reset
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Backdrop for mobile drawer -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-slate-950/50 z-30 hidden lg:hidden" onclick="toggleSidebar(false)"></div>
+
+    <!-- Main Workspace Area -->
+    <main class="flex-1 min-w-0 flex flex-col">
+      <!-- Top Context Bar -->
+      <div class="hidden lg:flex items-center justify-between px-8 py-4 bg-white/80 dark:bg-slate-900/80 backdrop-blur border-b border-slate-200 dark:border-slate-800 sticky top-0 z-20">
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="header-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-brandBlue-100 text-brandBlue-700 dark:bg-brandBlue-900/50 dark:text-brandYellow-300">HUB OVERVIEW</span>
+            <span id="offline-indicator-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">● LocalStorage Active</span>
+          </div>
+          <h2 id="header-title" class="text-xl font-extrabold tracking-tight mt-0.5">EduVerse 10 Dashboard</h2>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="text-right">
+            <div class="text-xs text-slate-500 dark:text-slate-400">Time Credits</div>
+            <div id="header-credits" class="text-sm font-bold text-brandBlue-600 dark:text-brandYellow-400">5.0 hrs</div>
+          </div>
+          <div class="h-8 w-px bg-slate-200 dark:bg-slate-800"></div>
+          <div class="text-right">
+            <div class="text-xs text-slate-500 dark:text-slate-400">Saved Flashcards</div>
+            <div id="header-cards" class="text-sm font-bold">0 cards</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dynamic Module Container -->
+      <div id="app-content" class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+        <!-- Rendered dynamically -->
+      </div>
+    </main>
+  </div>
+
+<script>
+/**
+ * ============================================================================
+ * EDUVERSE 10 — UNIFIED STATE & LOCALSTORAGE ENGINE
+ * ============================================================================
+ */
+const STORAGE_KEY = 'eduverse10_state_v1';
+
+const MODULES = [
+  { id: 'dashboard', num: '00', name: 'Overview Dashboard', short: 'All 10 Platforms', icon: '🏛️', desc: 'Unified progress, XP tracker, and quick launch across all 10 modules.' },
+  { id: 'maps', num: '01', name: 'Historical & Literary Maps', short: 'Geo-Timeline & Audio', icon: '🗺️', desc: 'Explore Silk Road, 1971 Dhaka, Renaissance Florence & literary worlds.' },
+  { id: 'offline', num: '02', name: 'Offline-First Study Hub', short: 'Zero-Data Cache & Drills', icon: '📡', desc: 'Cache lessons locally and practice rapid math & science drills offline.' },
+  { id: 'socratic', num: '03', name: 'Socratic Essay Coach', short: 'Logic & Fallacy Analyzer', icon: '🦉', desc: 'Get targeted Socratic questions and fallacy checks without AI ghostwriting.' },
+  { id: 'sandbox', num: '04', name: 'Visual STEM & Bio Sandbox', short: 'Live Physics & Ecology', icon: '🧬', desc: 'Manipulate predator-prey ecosystems and projectile trajectories in real time.' },
+  { id: 'bilingual', num: '05', name: 'Bilingual Micro-Stories', short: 'EN / BN / ES Parallel', icon: '📖', desc: 'Tap words for pronunciation, cultural notes, and flashcard saving.' },
+  { id: 'barter', num: '06', name: 'Peer-to-Peer Skill Barter', short: 'Time-Credit Exchange', icon: '🤝', desc: 'Trade 30-minute tutoring sessions using earned time credits.' },
+  { id: 'codelab', num: '07', name: 'Code-by-Deconstruction', short: 'Debug Broken Apps', icon: '🛠️', desc: 'Diagnose and fix broken single-file HTML/JS apps with live tests.' },
+  { id: 'affairs', num: '08', name: 'Documentary Affairs', short: 'Data Charts & Quizzes', icon: '🌍', desc: 'Investigative explainers with interactive SVG data charts and quizzes.' },
+  { id: 'arena', num: '09', name: 'Exam & Entrance Arena', short: '1v1 Timed Duel & Tips', icon: '⚡', desc: 'Compete against a simulated rival, track weak topics, and save mnemonics.' },
+  { id: 'synthesizer', num: '10', name: 'Knowledge Synthesizer', short: 'Notes → Map & Cards', icon: '🧠', desc: 'Transform raw lecture notes into concept graphs, flashcards & 7-day plans.' }
+];
+
+const DEFAULT_STATE = {
+  activeModule: 'dashboard',
+  theme: 'light',
+  xp: 120,
+  moduleProgress: {
+    maps: 25, offline: 20, socratic: 10, sandbox: 30, bilingual: 20,
+    barter: 15, codelab: 10, affairs: 20, arena: 15, synthesizer: 10
+  },
+  // Module 1: Maps
+  visitedPins: ['dhaka1971'],
+  // Module 2: Offline Hub
+  offlineSimulated: false,
+  cachedPacks: ['alg-basics', 'bio-cells'],
+  drillScore: 0,
+  // Module 3: Socratic Coach
+  socraticDraft: "Social media should be completely banned for teenagers because everyone knows it destroys their attention span and makes them unhappy. Studies prove technology always harms youth.",
+  // Module 4: Sandbox
+  sandboxMode: 'ecosystem',
+  // Module 5: Bilingual
+  bilingualStoryIdx: 0,
+  savedVocab: [
+    { word: 'নদী (Nodi)', meaning: 'River — lifeblood of Bengal delta', lang: 'Bengali' },
+    { word: 'Biblioteca', meaning: 'Library — collection of books', lang: 'Spanish' }
+  ],
+  // Module 6: Barter
+  timeCredits: 5.0,
+  bookedSessions: [],
+  barterListings: [
+    { id: 1, user: 'Amina R.', offer: 'Python & Data Structures', need: 'Conversational English', duration: '30 min', level: 'Intermediate' },
+    { id: 2, user: 'Tariq H.', offer: 'HSC Calculus & Vectors', need: 'Acoustic Guitar Basics', duration: '30 min', level: 'Advanced' },
+    { id: 3, user: 'Sofia M.', offer: 'Spanish Speaking Practice', need: 'HTML/CSS Portfolio Help', duration: '30 min', level: 'Native' },
+    { id: 4, user: 'Nabil K.', offer: 'IELTS Writing Task 2 Review', need: 'Figma UI Design Basics', duration: '30 min', level: 'Band 8.5' }
+  ],
+  // Module 7: Code Lab
+  codeChallengeIdx: 0,
+  solvedChallenges: [],
+  // Module 8: Affairs
+  affairsTopicIdx: 0,
+  affairsCompleted: [],
+  // Module 9: Arena
+  arenaStats: { wins: 1, streak: 2, mistakes: { Physics: 1, Logic: 0, General: 1 } },
+  mnemonics: [
+    { topic: 'Biology Taxonomy', tip: 'Dear King Philip Came Over For Good Soup (Domain, Kingdom, Phylum, Class, Order, Family, Genus, Species)' },
+    { topic: 'Trigonometry', tip: 'Some People Have Curly Brown Hair Through Proper Brushing (Sin=P/H, Cos=B/H, Tan=P/B)' }
+  ],
+  // Module 10: Synthesizer
+  rawNotes: "Photosynthesis is the biochemical process where chloroplasts convert light energy into chemical energy. Chlorophyll absorbs red and blue light wavelengths while reflecting green. The light-dependent reactions produce ATP and NADPH in the thylakoid membrane. The Calvin Cycle occurs in the stroma and fixes carbon dioxide into glucose.",
+  synthesizedNodes: ['Photosynthesis', 'Chloroplasts', 'Chlorophyll', 'ATP & NADPH', 'Calvin Cycle', 'Glucose'],
+  synthesizedCards: [
+    { q: 'Where do light-dependent reactions occur?', a: 'In the thylakoid membrane of chloroplasts.' },
+    { q: 'What does the Calvin Cycle produce?', a: 'It fixes carbon dioxide into glucose inside the stroma.' }
+  ],
+  revisionChecklist: [
+    { day: 'Day 1', task: 'Active recall on core definitions', done: true },
+    { day: 'Day 2', task: 'Draw concept map from memory', done: false },
+    { day: 'Day 4', task: 'Complete 10 practice questions', done: false },
+    { day: 'Day 7', task: 'Teach the topic aloud in 3 minutes', done: false }
+  ]
+};
+
+let state = loadState();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return structuredClone(DEFAULT_STATE);
+    const parsed = JSON.parse(raw);
+    return {
+      ...structuredClone(DEFAULT_STATE),
+      ...parsed,
+      moduleProgress: { ...DEFAULT_STATE.moduleProgress, ...(parsed.moduleProgress || {}) },
+      arenaStats: { ...DEFAULT_STATE.arenaStats, ...(parsed.arenaStats || {}) }
+    };
+  } catch (e) {
+    console.warn('LocalStorage load fallback:', e);
+    return structuredClone(DEFAULT_STATE);
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {
+    console.warn('LocalStorage save failed:', e);
+  }
+  updateGlobalUI();
+}
+
+function addXP(amount, moduleKey, reason) {
+  state.xp += amount;
+  if (moduleKey && state.moduleProgress[moduleKey] !== undefined) {
+    state.moduleProgress[moduleKey] = Math.min(100, state.moduleProgress[moduleKey] + Math.ceil(amount / 2));
+  }
+  saveState();
+  if (reason) showToast(`+${amount} XP • ${reason}`, 'success');
+}
+
+function showToast(message, type = 'info') {
+  const container = document.getElementById('toast-container');
+  const el = document.createElement('div');
+  const colors = type === 'success'
+    ? 'bg-brandBlue-600 text-white border-brandYellow-400'
+    : type === 'warn'
+    ? 'bg-amber-500 text-slate-950 border-amber-300'
+    : 'bg-slate-900 dark:bg-slate-800 text-white border-slate-700';
+  el.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg border-l-4 text-xs font-semibold flex items-center gap-2 transform transition-all duration-300 translate-y-2 opacity-0 ${colors}`;
+  el.textContent = message;
+  container.appendChild(el);
+  requestAnimationFrame(() => el.classList.remove('translate-y-2', 'opacity-0'));
+  setTimeout(() => {
+    el.classList.add('opacity-0', 'translate-y-2');
+    setTimeout(() => el.remove(), 300);
+  }, 2800);
+}
+
+function resetAllProgress() {
+  localStorage.removeItem(STORAGE_KEY);
+  state = structuredClone(DEFAULT_STATE);
+  applyTheme();
+  renderNavigation();
+  renderCurrentModule();
+  updateGlobalUI();
+  showToast('All local progress reset to defaults.', 'warn');
+}
+
+/**
+ * ============================================================================
+ * THEME & NAVIGATION SHELL
+ * ============================================================================
+ */
+function applyTheme() {
+  const html = document.documentElement;
+  if (state.theme === 'dark') {
+    html.classList.add('dark');
+    document.getElementById('theme-label').textContent = 'Light Mode';
+  } else {
+    html.classList.remove('dark');
+    document.getElementById('theme-label').textContent = 'Dark Mode';
+  }
+}
+
+function toggleTheme() {
+  state.theme = state.theme === 'dark' ? 'light' : 'dark';
+  applyTheme();
+  saveState();
+  if (state.activeModule === 'sandbox') drawSandboxCanvas();
+}
+
+function toggleSidebar(open) {
+  const sidebar = document.getElementById('sidebar');
+  const backdrop = document.getElementById('sidebar-backdrop');
+  if (open) {
+    sidebar.classList.remove('-translate-x-full');
+    backdrop.classList.remove('hidden');
+  } else {
+    sidebar.classList.add('-translate-x-full');
+    backdrop.classList.add('hidden');
+  }
+}
+
+function navigateTo(moduleId) {
+  state.activeModule = moduleId;
+  saveState();
+  renderNavigation();
+  renderCurrentModule();
+  toggleSidebar(false);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderNavigation() {
+  const nav = document.getElementById('nav-list');
+  nav.innerHTML = MODULES.map(m => {
+    const active = state.activeModule === m.id;
+    const prog = m.id !== 'dashboard' ? state.moduleProgress[m.id] || 0 : null;
+    return `
+      <button onclick="navigateTo('${m.id}')"
+        class="w-full text-left px-3 py-2.5 rounded-xl flex items-center gap-3 transition group ${
+          active
+            ? 'bg-brandBlue-600 text-white shadow-sm'
+            : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80'
+        }">
+        <span class="text-base shrink-0">${m.icon}</span>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-xs font-bold truncate">${m.num !== '00' ? m.num + '. ' : ''}${m.name}</span>
+          </div>
+          <div class="text-[11px] truncate ${active ? 'text-brandBlue-100' : 'text-slate-400 dark:text-slate-500'}">${m.short}</div>
+        </div>
+        ${prog !== null ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md ${active ? 'bg-brandYellow-400 text-slate-950' : 'bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-400'}">${prog}%</span>` : ''}
+      </button>
+    `;
+  }).join('');
+}
+
+function updateGlobalUI() {
+  const mod = MODULES.find(m => m.id === state.activeModule) || MODULES[0];
+  document.getElementById('header-badge').textContent = mod.num === '00' ? 'UNIFIED LEARNING SUITE' : `PLATFORM ${mod.num} OF 10`;
+  document.getElementById('header-title').textContent = mod.name;
+  document.getElementById('sidebar-xp').textContent = `${state.xp} XP`;
+  document.getElementById('mobile-xp-badge').textContent = `${state.xp} XP`;
+
+  const avgProg = Math.round(Object.values(state.moduleProgress).reduce((a, b) => a + b, 0) / 10);
+  document.getElementById('sidebar-progress-bar').style.width = `${Math.max(8, avgProg)}%`;
+  document.getElementById('header-credits').textContent = `${state.timeCredits.toFixed(1)} hrs`;
+  const totalCards = state.savedVocab.length + state.synthesizedCards.length;
+  document.getElementById('header-cards').textContent = `${totalCards} cards`;
+
+  const pill = document.getElementById('offline-indicator-pill');
+  if (state.offlineSimulated) {
+    pill.textContent = '⚡ Offline Cache Mode (Simulated)';
+    pill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-brandYellow-400/30 text-amber-800 dark:text-brandYellow-300';
+  } else {
+    pill.textContent = '● LocalStorage Active';
+    pill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300';
+  }
+}
+
+/**
+ * ============================================================================
+ * 00. OVERVIEW DASHBOARD
+ * ============================================================================
+ */
+function renderDashboard() {
+  const avgProg = Math.round(Object.values(state.moduleProgress).reduce((a, b) => a + b, 0) / 10);
+  const totalCards = state.savedVocab.length + state.synthesizedCards.length;
+
+  return `
+    <div class="space-y-6">
+      <!-- Hero Banner -->
+      <div class="rounded-2xl p-6 sm:p-8 bg-gradient-to-br from-brandBlue-700 via-brandBlue-600 to-brandBlue-900 text-white shadow-lg relative overflow-hidden">
+        <div class="absolute -right-10 -top-10 w-56 h-56 rounded-full bg-brandYellow-400/20 blur-2xl pointer-events-none"></div>
+        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div class="max-w-2xl">
+            <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-brandYellow-400 text-slate-950 mb-3">10 EDUCATION PLATFORMS IN ONE SITE</span>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Welcome back to EduVerse 10</h1>
+            <p class="text-brandBlue-100 text-sm sm:text-base mt-2 leading-relaxed">
+              Every module below is a self-contained, database-free interactive learning tool. Your XP, flashcards, time credits, and study notes persist automatically in your browser.
+            </p>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-2 gap-3 shrink-0">
+            <div class="bg-white/10 backdrop-blur rounded-xl p-3.5 border border-white/15">
+              <div class="text-xs text-brandBlue-100">Total XP</div>
+              <div class="text-2xl font-extrabold text-brandYellow-400">${state.xp}</div>
+            </div>
+            <div class="bg-white/10 backdrop-blur rounded-xl p-3.5 border border-white/15">
+              <div class="text-xs text-brandBlue-100">Overall Mastery</div>
+              <div class="text-2xl font-extrabold">${avgProg}%</div>
+            </div>
+            <div class="bg-white/10 backdrop-blur rounded-xl p-3.5 border border-white/15">
+              <div class="text-xs text-brandBlue-100">Time Credits</div>
+              <div class="text-2xl font-extrabold text-brandYellow-300">${state.timeCredits.toFixed(1)}h</div>
+            </div>
+            <div class="bg-white/10 backdrop-blur rounded-xl p-3.5 border border-white/15">
+              <div class="text-xs text-brandBlue-100">Study Cards</div>
+              <div class="text-2xl font-extrabold">${totalCards}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 10 Modules Grid -->
+      <div>
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-base font-bold">Launch Any of the 10 Platforms</h3>
+          <span class="text-xs text-slate-500 dark:text-slate-400">Click a card to enter workspace</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+          ${MODULES.slice(1).map(m => {
+            const p = state.moduleProgress[m.id] || 0;
+            return `
+              <div onclick="navigateTo('${m.id}')" class="group cursor-pointer rounded-2xl p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-brandBlue-500 dark:hover:border-brandYellow-400 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                <div>
+                  <div class="flex items-start justify-between gap-3">
+                    <div class="w-11 h-11 rounded-xl bg-brandBlue-50 dark:bg-slate-800 flex items-center justify-center text-2xl group-hover:scale-110 transition">
+                      ${m.icon}
+                    </div>
+                    <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                      #${m.num}
+                    </span>
+                  </div>
+                  <h4 class="font-bold text-base mt-3 group-hover:text-brandBlue-600 dark:group-hover:text-brandYellow-400 transition">${m.name}</h4>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">${m.desc}</p>
+                </div>
+                <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800">
+                  <div class="flex items-center justify-between text-xs mb-1.5">
+                    <span class="font-medium text-slate-500 dark:text-slate-400">Module Mastery</span>
+                    <span class="font-bold text-brandBlue-600 dark:text-brandYellow-400">${p}%</span>
+                  </div>
+                  <div class="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                    <div class="h-full bg-brandBlue-600 dark:bg-brandYellow-400 rounded-full" style="width: ${p}%"></div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/**
+ * ============================================================================
+ * 01. INTERACTIVE HISTORICAL & LITERARY MAPS
+ * ============================================================================
+ */
+const MAP_PINS = [
+  {
+    id: 'dhaka1971',
+    name: 'Dhaka — Language & Liberation Heritage',
+    year: 1971,
+    era: 'Modern South Asia (1952–1971)',
+    category: 'History',
+    x: 685, y: 245,
+    quote: '"Our struggle this time is a struggle for our emancipation; our struggle this time is a struggle for independence."',
+    source: 'Historic March 7th Address, Racecourse Ground, Dhaka (1971)',
+    summary: 'From the 1952 Bengali Language Movement (Ekushey) to the 1971 Liberation War, Dhaka stands as a global symbol of linguistic self-determination and cultural resilience.'
+  },
+  {
+    id: 'silkroad',
+    name: 'Samarkand — Heart of the Silk Road',
+    year: 1380,
+    era: 'Medieval Eurasian Trade (130 BCE – 1453 CE)',
+    category: 'History',
+    x: 615, y: 185,
+    quote: '"Everything we hear is an opinion, not a fact; across Samarkand’s caravanserais, paper, astronomy, and silk bound East and West."',
+    source: 'Chronicles of Ibn Battuta & Ulugh Beg Observatory Archives',
+    summary: 'Situated along the Zeravshan River, Samarkand connected Tang China, Persia, and the Mediterranean, spreading papermaking, algebra, and astronomical tables.'
+  },
+  {
+    id: 'florence',
+    name: 'Florence — Cradle of the Renaissance',
+    year: 1504,
+    era: 'Italian Renaissance (14th–16th Century)',
+    category: 'History & Art',
+    x: 495, y: 175,
+    quote: '"Man can do all things if he will." — Leon Battista Alberti, humanist scholar of Florence.',
+    source: 'Florentine Civic Humanism & Medici Library Manuscripts',
+    summary: 'Powered by merchant banking and rediscovered classical texts, Florence birthed linear perspective, vernacular literature (Dante), and anatomical science.'
+  },
+  {
+    id: 'londonLit',
+    name: 'London — Victorian & Shakespearean Stage',
+    year: 1600,
+    era: 'Early Modern & Victorian Literature',
+    category: 'Literature',
+    x: 465, y: 145,
+    quote: '"All the world’s a stage, and all the men and women merely players." — As You Like It, Act II, Scene VII',
+    source: 'The Globe Theatre, Southwark, London',
+    summary: 'From Shakespeare’s riverside Globe Theatre to Charles Dickens’s industrial streets, London shaped modern English drama and social-realist novels.'
+  },
+  {
+    id: 'alexandria',
+    name: 'Alexandria — Ancient Library & Lighthouse',
+    year: -250,
+    era: 'Hellenistic Era (3rd Century BCE)',
+    category: 'Science & Literature',
+    x: 535, y: 220,
+    quote: '"By measuring the shadow angle at Syene and Alexandria on the summer solstice, Eratosthenes calculated the circumference of the Earth."',
+    source: 'Archives of the Mouseion of Alexandria',
+    summary: 'Scholars like Euclid, Archimedes, and Eratosthenes cataloged hundreds of thousands of scrolls and founded mathematical geography.'
+  }
+];
+
+let selectedPinId = 'dhaka1971';
+let timelineFilterYear = 2026;
+
+function renderMapsModule() {
+  const pin = MAP_PINS.find(p => p.id === selectedPinId) || MAP_PINS[0];
+  return `
+    <div class="space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Interactive Map Canvas -->
+        <div class="lg:col-span-2 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-6 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 class="font-bold text-base">Interactive Geo-Historical & Literary Atlas</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Click any glowing beacon or scrub the historical timeline below.</p>
+            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-brandBlue-50 dark:bg-brandBlue-900/40 text-brandBlue-700 dark:text-brandYellow-300">
+              Visited: ${state.visitedPins.length}/${MAP_PINS.length} Sites
+            </span>
+          </div>
+
+          <!-- Stylized World Map SVG -->
+          <div class="relative rounded-xl overflow-hidden bg-slate-900 border border-slate-800">
+            <svg viewBox="0 0 1000 460" class="w-full h-auto block">
+              <defs>
+                <radialGradient id="oceanGrad" cx="50%" cy="50%" r="70%">
+                  <stop offset="0%" stop-color="#1e3a8a" />
+                  <stop offset="100%" stop-color="#0f172a" />
+                </radialGradient>
+              </defs>
+              <rect width="1000" height="460" fill="url(#oceanGrad)" />
+              <!-- Subtle Latitude/Longitude Grid -->
+              <g stroke="#334155" stroke-width="0.6" stroke-dasharray="4 4">
+                <line x1="0" y1="115" x2="1000" y2="115" />
+                <line x1="0" y1="230" x2="1000" y2="230" />
+                <line x1="0" y1="345" x2="1000" y2="345" />
+                <line x1="250" y1="0" x2="250" y2="460" />
+                <line x1="500" y1="0" x2="500" y2="460" />
+                <line x1="750" y1="0" x2="750" y2="460" />
+              </g>
+              <!-- Simplified Continents Silhouette -->
+              <g fill="#1e293b" stroke="#475569" stroke-width="1.2">
+                <!-- North America -->
+                <path d="M110,95 L240,85 L290,155 L235,220 L185,235 L150,185 Z" />
+                <!-- South America -->
+                <path d="M245,255 L315,275 L335,355 L285,425 L255,365 Z" />
+                <!-- Europe -->
+                <path d="M445,105 L545,95 L565,165 L495,185 L450,165 Z" />
+                <!-- Africa -->
+                <path d="M455,195 L555,195 L585,285 L525,385 L475,320 L445,245 Z" />
+                <!-- Asia -->
+                <path d="M565,95 L815,105 L845,215 L735,275 L645,260 L575,185 Z" />
+                <!-- Australia -->
+                <path d="M755,310 L850,310 L860,380 L765,385 Z" />
+              </g>
+              <!-- Silk Road Trade Route Dashed Arc -->
+              <path d="M495,175 Q555,145 615,185 T685,245" fill="none" stroke="#facc15" stroke-width="1.8" stroke-dasharray="5 5" opacity="0.75" />
+
+              <!-- Interactive Pins -->
+              ${MAP_PINS.map(p => {
+                const isSelected = p.id === selectedPinId;
+                const dimmed = p.year > timelineFilterYear;
+                return `
+                  <g class="map-pin" opacity="${dimmed ? 0.25 : 1}" onclick="selectMapPin('${p.id}')">
+                    ${isSelected ? `<circle cx="${p.x}" cy="${p.y}" r="18" fill="#facc15" opacity="0.28"><animate attributeName="r" values="12;22;12" dur="2s" repeatCount="indefinite"/></circle>` : ''}
+                    <circle cx="${p.x}" cy="${p.y}" r="${isSelected ? 8 : 6}" fill="${isSelected ? '#facc15' : '#38bdf8'}" stroke="#0f172a" stroke-width="2" />
+                    <text x="${p.x}" y="${p.y - 12}" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="700">${p.name.split('—')[0].trim()}</text>
+                  </g>
+                `;
+              }).join('')}
+            </svg>
+          </div>
+
+          <!-- Timeline Scrubber -->
+          <div class="mt-4 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+            <div class="flex items-center justify-between text-xs font-bold mb-1.5">
+              <span>Timeline Era Filter: <span class="text-brandBlue-600 dark:text-brandYellow-400">Up to ${timelineFilterYear < 0 ? Math.abs(timelineFilterYear) + ' BCE' : timelineFilterYear + ' CE'}</span></span>
+              <span class="text-slate-400">300 BCE — 2026 CE</span>
+            </div>
+            <input type="range" min="-300" max="2026" value="${timelineFilterYear}"
+              oninput="timelineFilterYear = Number(this.value); renderCurrentModule();"
+              class="w-full accent-brandBlue-600 cursor-pointer" />
+          </div>
+        </div>
+
+        <!-- Primary Source & Audio Narration Panel -->
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm flex flex-col justify-between">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-brandYellow-400/20 text-brandBlue-800 dark:text-brandYellow-300">${pin.category}</span>
+              <span class="text-xs font-mono text-slate-500">${pin.year < 0 ? Math.abs(pin.year) + ' BCE' : pin.year + ' CE'}</span>
+            </div>
+            <h3 class="text-lg font-extrabold leading-snug">${pin.name}</h3>
+            <p class="text-xs font-medium text-brandBlue-600 dark:text-brandYellow-400">${pin.era}</p>
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${pin.summary}</p>
+
+            <div class="p-4 rounded-xl bg-brandBlue-50/70 dark:bg-slate-800 border-l-4 border-brandBlue-600 dark:border-brandYellow-400">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Primary Source Excerpt</div>
+              <blockquote class="text-sm italic font-medium text-slate-800 dark:text-slate-100">${pin.quote}</blockquote>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-2">— ${pin.source}</div>
+            </div>
+          </div>
+
+          <div class="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-col gap-2">
+            <button onclick="narrateText(\`${pin.name}. ${pin.summary} Primary source: ${pin.quote}\`)"
+              class="w-full py-2.5 px-4 rounded-xl font-bold text-xs bg-brandBlue-600 hover:bg-brandBlue-700 text-white flex items-center justify-center gap-2 transition shadow-sm">
+              <span>🔊</span> Listen to Audio Narration
+            </button>
+            <button onclick="window.speechSynthesis && window.speechSynthesis.cancel()"
+              class="w-full py-2 px-4 rounded-xl font-semibold text-xs bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+              Stop Audio
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function selectMapPin(pinId) {
+  selectedPinId = pinId;
+  if (!state.visitedPins.includes(pinId)) {
+    state.visitedPins.push(pinId);
+    addXP(20, 'maps', 'Explored new historical location');
+  } else {
+    saveState();
+  }
+  renderCurrentModule();
+}
+
+function narrateText(text) {
+  if (!('speechSynthesis' in window)) {
+    showToast('Speech narration not supported in this browser.', 'warn');
+    return;
+  }
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.rate = 0.98;
+  window.speechSynthesis.speak(utter);
+  showToast('Playing audio narration...', 'info');
+}
+
+/**
+ * ============================================================================
+ * 02. OFFLINE-FIRST RURAL STUDY HUB
+ * ============================================================================
+ */
+const OFFLINE_PACKS = [
+  { id: 'alg-basics', title: 'Algebra & Quadratic Equations', size: '42 KB', subject: 'Math', summary: 'Factoring, discriminant rule (b² - 4ac), and vertex form cached locally.' },
+  { id: 'bio-cells', title: 'Cell Structure & Organelles', size: '58 KB', subject: 'Biology', summary: 'Mitochondria, ribosomes, osmosis, and plant vs. animal cell diagrams.' },
+  { id: 'phys-motion', title: 'Newton’s Laws of Motion', size: '36 KB', subject: 'Physics', summary: 'Inertia, F = ma applications, and action-reaction pairs for low-bandwidth review.' },
+  { id: 'eng-grammar', title: 'Essential English Tense & Articles', size: '29 KB', subject: 'Language', summary: 'Compact rules for academic writing and board exam grammar drills.' }
+];
+
+let currentDrill = generateMathDrill();
+
+function generateMathDrill() {
+  const types = [
+    () => {
+      const a = Math.floor(Math.random() * 12) + 3;
+      const b = Math.floor(Math.random() * 12) + 2;
+      return { q: `Solve for x: ${a}x + ${b} = ${a * 4 + b}`, ans: '4', hint: `Subtract ${b}, then divide by ${a}.` };
+    },
+    () => {
+      const r = Math.floor(Math.random() * 8) + 2;
+      return { q: `What is the area of a square with side ${r} cm?`, ans: String(r * r), hint: 'Area = side × side' };
+    },
+    () => {
+      return { q: 'Which organelle generates most ATP in eukaryotic cells?', ans: 'mitochondria', hint: 'Known as the powerhouse of the cell.' };
+    }
+  ];
+  return types[Math.floor(Math.random() * types.length)]();
+}
+
+function renderOfflineModule() {
+  const totalKB = OFFLINE_PACKS.filter(p => state.cachedPacks.includes(p.id)).reduce((acc, p) => acc + parseInt(p.size), 0);
+  return `
+    <div class="space-y-6">
+      <!-- Simulated Offline Status Banner -->
+      <div class="rounded-2xl p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full ${state.offlineSimulated ? 'bg-brandYellow-400 animate-pulse' : 'bg-emerald-500'}"></span>
+            <h3 class="font-bold text-base">Zero-Data Local Cache Engine (${totalKB} KB Stored)</h3>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            Toggle Simulated Offline Mode to verify that cached study packs and rapid drills operate at zero network cost.
+          </p>
+        </div>
+        <button onclick="toggleSimulatedOffline()"
+          class="px-4 py-2.5 rounded-xl font-bold text-xs transition shadow-sm ${
+            state.offlineSimulated
+              ? 'bg-brandYellow-400 text-slate-950'
+              : 'bg-brandBlue-600 text-white hover:bg-brandBlue-700'
+          }">
+          ${state.offlineSimulated ? '⚡ Offline Mode ON (Click to Go Online)' : '📡 Simulate Offline Mode'}
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Cached Study Packs -->
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-3">
+          <h4 class="font-bold text-sm uppercase tracking-wider text-slate-500 dark:text-slate-400">Lightweight Lesson Packs</h4>
+          ${OFFLINE_PACKS.map(pack => {
+            const cached = state.cachedPacks.includes(pack.id);
+            return `
+              <div class="p-4 rounded-xl border ${cached ? 'border-brandBlue-500/40 bg-brandBlue-50/40 dark:bg-slate-800/70' : 'border-slate-200 dark:border-slate-800'} flex items-start justify-between gap-3">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-700">${pack.subject}</span>
+                    <span class="text-xs font-mono text-slate-400">${pack.size}</span>
+                  </div>
+                  <h5 class="font-bold text-sm mt-1.5">${pack.title}</h5>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${pack.summary}</p>
+                </div>
+                <button onclick="toggleCachePack('${pack.id}')"
+                  class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                    cached
+                      ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
+                      : 'bg-brandBlue-600 text-white hover:bg-brandBlue-700'
+                  }">
+                  ${cached ? '✓ Cached' : 'Download'}
+                </button>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <!-- Zero-Latency Quick Drill -->
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <h4 class="font-bold text-sm uppercase tracking-wider text-slate-500 dark:text-slate-400">Offline Quick Drill</h4>
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-brandYellow-400/20 text-brandBlue-700 dark:text-brandYellow-300">
+                Drills Solved: ${state.drillScore}
+              </span>
+            </div>
+
+            <div class="p-5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <div class="text-xs text-slate-400 mb-1">Question</div>
+              <div class="text-base font-bold">${currentDrill.q}</div>
+              <div class="text-xs text-slate-500 dark:text-slate-400 mt-2">Hint: ${currentDrill.hint}</div>
+            </div>
+
+            <form onsubmit="submitOfflineDrill(event)" class="mt-4 flex gap-2">
+              <input id="drill-input" type="text" required placeholder="Type your answer..."
+                class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:border-brandBlue-600" />
+              <button type="submit" class="px-5 py-2.5 rounded-xl font-bold text-xs bg-brandBlue-600 hover:bg-brandBlue-700 text-white transition">
+                Check
+              </button>
+            </form>
+            <div id="drill-feedback" class="mt-3 text-xs font-semibold"></div>
+          </div>
+
+          <button onclick="currentDrill = generateMathDrill(); renderCurrentModule();"
+            class="mt-6 w-full py-2.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+            Next Practice Question →
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function toggleSimulatedOffline() {
+  state.offlineSimulated = !state.offlineSimulated;
+  saveState();
+  renderCurrentModule();
+  showToast(state.offlineSimulated ? 'Offline mode active — running 100% from local cache.' : 'Online sync mode restored.', 'info');
+}
+
+function toggleCachePack(id) {
+  if (state.offlineSimulated && !state.cachedPacks.includes(id)) {
+    showToast('Cannot download new pack while Offline Mode is enabled!', 'warn');
+    return;
+  }
+  if (state.cachedPacks.includes(id)) {
+    state.cachedPacks = state.cachedPacks.filter(x => x !== id);
+  } else {
+    state.cachedPacks.push(id);
+    addXP(15, 'offline', 'Lesson pack cached for offline study');
+  }
+  saveState();
+  renderCurrentModule();
+}
+
+function submitOfflineDrill(e) {
+  e.preventDefault();
+  const val = document.getElementById('drill-input').value.trim().toLowerCase();
+  const fb = document.getElementById('drill-feedback');
+  if (val === currentDrill.ans.toLowerCase()) {
+    state.drillScore += 1;
+    addXP(15, 'offline', 'Correct offline drill');
+    fb.className = 'mt-3 text-xs font-bold text-emerald-600 dark:text-emerald-400';
+    fb.textContent = '✓ Correct! Stored in your local progress.';
+    currentDrill = generateMathDrill();
+    setTimeout(() => renderCurrentModule(), 700);
+  } else {
+    fb.className = 'mt-3 text-xs font-bold text-rose-600 dark:text-rose-400';
+    fb.textContent = `✗ Not quite. Expected "${currentDrill.ans}". Try the next one!`;
+  }
+}
+
+/**
+ * ============================================================================
+ * 03. SOCRATIC AI DEBATE & ESSAY COACH (Rule-based Socratic Questioning Engine)
+ * ============================================================================
+ */
+let socraticCritique = null;
+
+function analyzeSocraticText(text) {
+  const questions = [];
+  const lower = text.toLowerCase();
+  const wordCount = text.trim().split(/\s+/).filter(Boolean).length;
+
+  if (wordCount < 25) {
+    questions.push({
+      tag: 'Depth & Premise',
+      q: 'Your argument is concise, but what underlying assumption connects your claim to your conclusion? Could you articulate the "why" in one more sentence?'
+    });
+  }
+  if (/\b(always|never|everyone|nobody|completely|all|prove)\b/i.test(lower)) {
+    questions.push({
+      tag: 'Absolutist Language / Hasty Generalization',
+      q: 'You used absolute terms (like "always", "everyone", or "completely"). What happens to your thesis if a single exception exists? How would qualifying your claim make it stronger?'
+    });
+  }
+  if (!/\b(because|since|evidence|data|for example|such as|however|although)\b/i.test(lower)) {
+    questions.push({
+      tag: 'Missing Evidence & Warrant',
+      q: 'What concrete empirical example, historical case, or mechanism demonstrates this claim rather than merely asserting it?'
+    });
+  }
+  if (!/\b(however|although|critics|on the other hand|despite|while)\b/i.test(lower)) {
+    questions.push({
+      tag: 'Counterargument Blindspot',
+      q: 'How would an intelligent skeptic argue against your position, and how can you address their strongest point directly?'
+    });
+  }
+  if (questions.length === 0) {
+    questions.push({
+      tag: 'Nuance & Synthesis',
+      q: 'Strong structure! Now push deeper: what are the second-order consequences if your proposal were implemented at scale?'
+    });
+  }
+  return { wordCount, questions };
+}
+
+function renderSocraticModule() {
+  if (!socraticCritique) socraticCritique = analyzeSocraticText(state.socraticDraft);
+  return `
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- Student Writing Pane -->
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 flex flex-col">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h3 class="font-bold text-base">Your Thesis / Argument Draft</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">The coach never writes for you—it sharpens your reasoning.</p>
+          </div>
+          <span class="text-xs font-mono px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800">${socraticCritique.wordCount} words</span>
+        </div>
+
+        <textarea id="socratic-textarea" rows="10"
+          oninput="state.socraticDraft = this.value; saveState();"
+          class="w-full flex-1 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-sm leading-relaxed focus:outline-none focus:border-brandBlue-600"
+          placeholder="Write your essay thesis or debate argument here...">${state.socraticDraft}</textarea>
+
+        <div class="mt-4 flex items-center justify-between gap-3">
+          <button onclick="runSocraticChallenge()"
+            class="flex-1 py-3 px-4 rounded-xl font-bold text-xs bg-brandBlue-600 hover:bg-brandBlue-700 text-white shadow-sm transition">
+            🦉 Challenge My Logic
+          </button>
+          <button onclick="state.socraticDraft=''; socraticCritique=analyzeSocraticText(''); saveState(); renderCurrentModule();"
+            class="py-3 px-4 rounded-xl font-semibold text-xs bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+            Clear
+          </button>
+        </div>
+      </div>
+
+      <!-- Socratic Questions Pane -->
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-base">Socratic Inquiry Prompts</h3>
+          <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-brandYellow-400/20 text-brandBlue-800 dark:text-brandYellow-300">Zero Ghostwriting Policy</span>
+        </div>
+
+        <div class="space-y-3">
+          ${socraticCritique.questions.map((item, idx) => `
+            <div class="p-4 rounded-xl bg-brandBlue-50/60 dark:bg-slate-800/90 border border-brandBlue-200/70 dark:border-slate-700">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-brandBlue-700 dark:text-brandYellow-400">Question ${idx + 1} • ${item.tag}</span>
+              </div>
+              <p class="text-sm font-medium text-slate-800 dark:text-slate-100 leading-relaxed">${item.q}</p>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
+          <strong>Tip:</strong> Try replacing words like <em>"everyone"</em> or <em>"always"</em> with nuanced evidence, and add a sentence starting with <em>"Although critics argue..."</em> then click <strong>Challenge My Logic</strong> again.
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function runSocraticChallenge() {
+  const txt = document.getElementById('socratic-textarea').value;
+  state.socraticDraft = txt;
+  socraticCritique = analyzeSocraticText(txt);
+  addXP(20, 'socratic', 'Analyzed argument structure');
+  renderCurrentModule();
+}
+
+/**
+ * ============================================================================
+ * 04. VISUAL STEM & BIOLOGY SANDBOX
+ * ============================================================================
+ */
+let ecoParams = { grass: 65, rabbits: 40, foxes: 15 };
+let physParams = { angle: 45, velocity: 55, gravity: 9.8 };
+
+function renderSandboxModule() {
+  const isEco = state.sandboxMode === 'ecosystem';
+  return `
+    <div class="space-y-6">
+      <!-- Mode Switcher -->
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+        <div>
+          <h3 class="font-bold text-base">Interactive STEM & Ecology Simulator</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Adjust variables in real time and observe mathematical & biological behavior.</p>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="state.sandboxMode='ecosystem'; saveState(); renderCurrentModule();"
+            class="px-4 py-2 rounded-xl text-xs font-bold transition ${isEco ? 'bg-brandBlue-600 text-white' : 'bg-slate-100 dark:bg-slate-800'}">
+            🌿 Lotka-Volterra Ecosystem
+          </button>
+          <button onclick="state.sandboxMode='physics'; saveState(); renderCurrentModule();"
+            class="px-4 py-2 rounded-xl text-xs font-bold transition ${!isEco ? 'bg-brandBlue-600 text-white' : 'bg-slate-100 dark:bg-slate-800'}">
+            🚀 Projectile Kinematics
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Sliders -->
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-5">
+          <h4 class="font-bold text-sm uppercase tracking-wider text-slate-500 dark:text-slate-400">Simulation Controls</h4>
+          ${isEco ? `
+            <div>
+              <div class="flex justify-between text-xs font-bold mb-1"><span>☀️ Sunlight / Flora Growth</span><span>${ecoParams.grass}%</span></div>
+              <input type="range" min="20" max="100" value="${ecoParams.grass}" oninput="ecoParams.grass=Number(this.value); drawSandboxCanvas();" class="w-full accent-emerald-500" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-bold mb-1"><span>🐇 Initial Herbivores (Prey)</span><span>${ecoParams.rabbits}</span></div>
+              <input type="range" min="10" max="90" value="${ecoParams.rabbits}" oninput="ecoParams.rabbits=Number(this.value); drawSandboxCanvas();" class="w-full accent-brandBlue-600" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-bold mb-1"><span>🦊 Initial Predators</span><span>${ecoParams.foxes}</span></div>
+              <input type="range" min="5" max="50" value="${ecoParams.foxes}" oninput="ecoParams.foxes=Number(this.value); drawSandboxCanvas();" class="w-full accent-amber-500" />
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              <strong>Observation:</strong> Increasing predators causes prey populations to dip, which subsequently starves predators and triggers a cyclical rebound.
+            </div>
+          ` : `
+            <div>
+              <div class="flex justify-between text-xs font-bold mb-1"><span>📐 Launch Angle (θ)</span><span>${physParams.angle}°</span></div>
+              <input type="range" min="10" max="85" value="${physParams.angle}" oninput="physParams.angle=Number(this.value); drawSandboxCanvas();" class="w-full accent-brandBlue-600" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-bold mb-1"><span>💨 Initial Velocity (v₀)</span><span>${physParams.velocity} m/s</span></div>
+              <input type="range" min="15" max="90" value="${physParams.velocity}" oninput="physParams.velocity=Number(this.value); drawSandboxCanvas();" class="w-full accent-brandYellow-500" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-bold mb-1"><span>🪐 Gravity (g)</span><span>${physParams.gravity} m/s²</span></div>
+              <input type="range" min="1.6" max="20" step="0.2" value="${physParams.gravity}" oninput="physParams.gravity=Number(this.value); drawSandboxCanvas();" class="w-full accent-rose-500" />
+            </div>
+            <div id="phys-readout" class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 text-xs font-mono"></div>
+          `}
+          <button onclick="addXP(15, 'sandbox', 'Completed STEM simulation experiment')"
+            class="w-full py-2.5 rounded-xl font-bold text-xs bg-brandBlue-600 hover:bg-brandBlue-700 text-white transition">
+            Log Experiment (+15 XP)
+          </button>
+        </div>
+
+        <!-- Live Canvas Visualization -->
+        <div class="lg:col-span-2 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-6 flex flex-col">
+          <div class="w-full h-72 sm:h-80 relative">
+            <canvas id="sandbox-canvas" class="w-full h-full rounded-xl bg-slate-950 block"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function drawSandboxCanvas() {
+  const canvas = document.getElementById('sandbox-canvas');
+  if (!canvas) return;
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = rect.width || 600;
+  canvas.height = rect.height || 300;
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width;
+  const h = canvas.height;
+
+  ctx.fillStyle = '#090d16';
+  ctx.fillRect(0, 0, w, h);
+
+  // Subtle grid
+  ctx.strokeStyle = '#1e293b';
+  ctx.lineWidth = 1;
+  for (let x = 0; x < w; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+  for (let y = 0; y < h; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+
+  if (state.sandboxMode === 'ecosystem') {
+    // Simulate 120 time steps of predator-prey dynamics
+    let prey = ecoParams.rabbits;
+    let pred = ecoParams.foxes;
+    const growth = 0.04 + (ecoParams.grass / 100) * 0.08;
+    const preyPts = [];
+    const predPts = [];
+
+    for (let t = 0; t <= 120; t++) {
+      preyPts.push(prey);
+      predPts.push(pred);
+      const dPrey = growth * prey - 0.0022 * prey * pred;
+      const dPred = 0.0014 * prey * pred - 0.06 * pred;
+      prey = Math.max(2, Math.min(160, prey + dPrey));
+      pred = Math.max(1, Math.min(120, pred + dPred));
+    }
+
+    const drawCurve = (pts, color) => {
+      ctx.beginPath();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 3;
+      pts.forEach((val, i) => {
+        const px = 20 + (i / 120) * (w - 40);
+        const py = h - 25 - (val / 170) * (h - 60);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+    };
+
+    drawCurve(preyPts, '#38bdf8');
+    drawCurve(predPts, '#facc15');
+
+    // Legend
+    ctx.font = 'bold 12px Inter, sans-serif';
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillText('● Prey Population (Rabbits)', 22, 24);
+    ctx.fillStyle = '#facc15';
+    ctx.fillText('● Predator Population (Foxes)', 210, 24);
+  } else {
+    // Projectile Kinematics
+    const rad = (physParams.angle * Math.PI) / 180;
+    const v0 = physParams.velocity;
+    const g = physParams.gravity;
+    const tFlight = (2 * v0 * Math.sin(rad)) / g;
+    const range = v0 * Math.cos(rad) * tFlight;
+    const maxH = (v0 * v0 * Math.sin(rad) * Math.sin(rad)) / (2 * g);
+
+    const readout = document.getElementById('phys-readout');
+    if (readout) {
+      readout.innerHTML = `Range: <strong>${range.toFixed(1)} m</strong> | Max Height: <strong>${maxH.toFixed(1)} m</strong> | Flight: <strong>${tFlight.toFixed(2)} s</strong>`;
+    }
+
+    const scale = Math.min((w - 60) / Math.max(range, 80), (h - 60) / Math.max(maxH, 40));
+    ctx.beginPath();
+    ctx.strokeStyle = '#facc15';
+    ctx.lineWidth = 3;
+    for (let i = 0; i <= 80; i++) {
+      const t = (i / 80) * tFlight;
+      const x = v0 * Math.cos(rad) * t;
+      const y = v0 * Math.sin(rad) * t - 0.5 * g * t * t;
+      const px = 30 + x * scale;
+      const py = h - 30 - y * scale;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    // Ground line
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(20, h - 30);
+    ctx.lineTo(w - 20, h - 30);
+    ctx.stroke();
+  }
+}
+
+/**
+ * ============================================================================
+ * 05. BILINGUAL MICRO-STORY LANGUAGE BUILDER
+ * ============================================================================
+ */
+const BILINGUAL_STORIES = [
+  {
+    title: 'The Boatman of the Padma (পদ্মার মাঝি)',
+    pair: 'Bengali ↔ English',
+    culturalNote: 'In riverine Bangladesh, boatmen (মাঝি) traditionally sing Bhatiali folk songs whose long, sustained notes mirror the wide expanse of the Padma and Meghna rivers.',
+    sentences: [
+      {
+        target: 'সকালের রোদ পদ্মা নদীর জলে ঝিকমিক করছে।',
+        en: 'The morning sunlight is sparkling on the waters of the Padma River.',
+        words: [
+          { w: 'সকালের', m: 'Morning’s (Sokaler)' },
+          { w: 'রোদ', m: 'Sunlight (Rod)' },
+          { w: 'নদীর', m: 'Of the river (Nodir)' },
+          { w: 'ঝিকমিক', m: 'Sparkling (Jhikmik)' }
+        ]
+      },
+      {
+        target: 'বৃদ্ধ মাঝি ধীরে ধীরে তার কাঠের নৌকা বাইছেন।',
+        en: 'The old boatman is slowly rowing his wooden boat.',
+        words: [
+          { w: 'বৃদ্ধ', m: 'Old / Elder (Briddho)' },
+          { w: 'মাঝি', m: 'Boatman (Majhi)' },
+          { w: 'কাঠের', m: 'Wooden (Kather)' },
+          { w: 'নৌকা', m: 'Boat (Nouka)' }
+        ]
+      }
+    ]
+  },
+  {
+    title: 'El Mercado del Domingo (Sunday Market)',
+    pair: 'Spanish ↔ English',
+    culturalNote: 'Open-air weekend markets (mercados) across Latin America and Spain are social hubs where neighbors exchange recipes alongside fresh produce.',
+    sentences: [
+      {
+        target: 'Cada domingo por la mañana, la plaza se llena de colores y aromas.',
+        en: 'Every Sunday morning, the town square fills with colors and aromas.',
+        words: [
+          { w: 'domingo', m: 'Sunday' },
+          { w: 'mañana', m: 'Morning' },
+          { w: 'plaza', m: 'Town square' },
+          { w: 'aromas', m: 'Scents / Aromas' }
+        ]
+      },
+      {
+        target: 'Los estudiantes practican idiomas mientras comparten café caliente.',
+        en: 'The students practice languages while sharing hot coffee.',
+        words: [
+          { w: 'estudiantes', m: 'Students' },
+          { w: 'idiomas', m: 'Languages' },
+          { w: 'comparten', m: 'They share' },
+          { w: 'caliente', m: 'Hot / Warm' }
+        ]
+      }
+    ]
+  }
+];
+
+let selectedWordCard = { w: 'মাঝি', m: 'Boatman (Majhi)' };
+
+function renderBilingualModule() {
+  const story = BILINGUAL_STORIES[state.bilingualStoryIdx] || BILINGUAL_STORIES[0];
+  return `
+    <div class="space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+        <div>
+          <span class="text-xs font-bold text-brandBlue-600 dark:text-brandYellow-400">${story.pair}</span>
+          <h3 class="font-extrabold text-base">${story.title}</h3>
+        </div>
+        <div class="flex gap-2">
+          ${BILINGUAL_STORIES.map((s, idx) => `
+            <button onclick="state.bilingualStoryIdx=${idx}; saveState(); renderCurrentModule();"
+              class="px-3.5 py-2 rounded-xl text-xs font-bold transition ${state.bilingualStoryIdx === idx ? 'bg-brandBlue-600 text-white' : 'bg-slate-100 dark:bg-slate-800'}">
+              Story ${idx + 1}
+            </button>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Parallel Reader -->
+        <div class="lg:col-span-2 space-y-4">
+          ${story.sentences.map(sent => `
+            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-3">
+              <div class="flex items-start justify-between gap-3">
+                <p class="text-lg font-bold text-slate-900 dark:text-white leading-relaxed">${sent.target}</p>
+                <button onclick="narrateText(\`${sent.en}\`)" class="shrink-0 p-2 rounded-xl bg-brandBlue-50 dark:bg-slate-800 text-brandBlue-600 dark:text-brandYellow-400 hover:scale-105 transition" title="Listen">
+                  🔊
+                </button>
+              </div>
+              <p class="text-sm text-slate-600 dark:text-slate-300 border-t border-slate-100 dark:border-slate-800 pt-2.5">${sent.en}</p>
+              <div class="flex flex-wrap gap-2 pt-1">
+                ${sent.words.map(wd => `
+                  <button onclick="inspectVocab('${wd.w}', '${wd.m.replace(/'/g, "\\'")}')"
+                    class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-brandYellow-400/20 hover:bg-brandYellow-400/40 text-slate-800 dark:text-brandYellow-200 border border-brandYellow-400/30 transition">
+                    ${wd.w}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          `).join('')}
+
+          <div class="rounded-2xl p-4 bg-brandBlue-50/70 dark:bg-slate-900 border border-brandBlue-200 dark:border-slate-800 text-xs text-slate-700 dark:text-slate-300">
+            <strong>Cultural Context Note:</strong> ${story.culturalNote}
+          </div>
+        </div>
+
+        <!-- Word Inspector & Saved Deck -->
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 flex flex-col justify-between space-y-5">
+          <div>
+            <h4 class="font-bold text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">Tap-to-Inspect Vocabulary</h4>
+            <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <div class="text-xl font-extrabold text-brandBlue-600 dark:text-brandYellow-400">${selectedWordCard.w}</div>
+              <div class="text-sm font-medium mt-1">${selectedWordCard.m}</div>
+              <button onclick="saveCurrentVocab()" class="mt-3 w-full py-2 rounded-lg text-xs font-bold bg-brandBlue-600 hover:bg-brandBlue-700 text-white transition">
+                + Save to Flashcard Deck
+              </button>
+            </div>
+
+            <h4 class="font-bold text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 mt-5 mb-2">Saved Vocabulary (${state.savedVocab.length})</h4>
+            <div class="space-y-2 max-h-56 overflow-y-auto pr-1">
+              ${state.savedVocab.map(v => `
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 flex items-center justify-between text-xs">
+                  <div>
+                    <span class="font-bold">${v.word}</span>
+                    <span class="text-slate-500 dark:text-slate-400 block">${v.meaning}</span>
+                  </div>
+                  <span class="text-[10px] px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-700">${v.lang}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function inspectVocab(w, m) {
+  selectedWordCard = { w, m };
+  renderCurrentModule();
+}
+
+function saveCurrentVocab() {
+  if (!state.savedVocab.some(v => v.word === selectedWordCard.w)) {
+    const lang = state.bilingualStoryIdx === 0 ? 'Bengali' : 'Spanish';
+    state.savedVocab.unshift({ word: selectedWordCard.w, meaning: selectedWordCard.m, lang });
+    addXP(15, 'bilingual', `Saved "${selectedWordCard.w}" to deck`);
+    renderCurrentModule();
+  } else {
+    showToast('Word already in your deck.', 'info');
+  }
+}
+
+/**
+ * ============================================================================
+ * 06. PEER-TO-PEER SKILL BARTER NETWORK
+ * ============================================================================
+ */
+let barterFilter = '';
+
+function renderBarterModule() {
+  const filtered = state.barterListings.filter(item =>
+    item.offer.toLowerCase().includes(barterFilter.toLowerCase()) ||
+    item.need.toLowerCase().includes(barterFilter.toLowerCase())
+  );
+
+  return `
+    <div class="space-y-6">
+      <!-- Time-Credit Wallet Bar -->
+      <div class="rounded-2xl p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h3 class="font-bold text-base">Zero-Money Skill Barter Exchange</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Teach 30 mins (+0.5 hr credit) or book a peer mentor (-0.5 hr credit).</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="px-4 py-2 rounded-xl bg-brandYellow-400/20 border border-brandYellow-400/40 text-xs font-extrabold text-brandBlue-800 dark:text-brandYellow-300">
+            Wallet: ${state.timeCredits.toFixed(1)} Time Credits
+          </div>
+          <button onclick="earnTeachingCredit()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition">
+            + Log 30m Taught (+0.5h)
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Marketplace Feed -->
+        <div class="lg:col-span-2 space-y-4">
+          <input type="text" value="${barterFilter}" oninput="barterFilter = this.value; renderCurrentModule();"
+            placeholder="Filter skills (e.g., Python, English, Calculus, Guitar)..."
+            class="w-full px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:border-brandBlue-600" />
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            ${filtered.map(item => {
+              const booked = state.bookedSessions.includes(item.id);
+              return `
+                <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between text-xs mb-2">
+                      <span class="font-bold text-brandBlue-600 dark:text-brandYellow-400">${item.user}</span>
+                      <span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500">${item.duration}</span>
+                    </div>
+                    <div class="text-xs text-slate-400">Offers to Teach:</div>
+                    <div class="font-bold text-sm mb-2">${item.offer}</div>
+                    <div class="text-xs text-slate-400">Wants to Learn:</div>
+                    <div class="text-xs font-semibold text-slate-700 dark:text-slate-300">${item.need}</div>
+                  </div>
+                  <button onclick="bookBarterSession(${item.id})"
+                    class="mt-4 w-full py-2 rounded-xl text-xs font-bold transition ${
+                      booked
+                        ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
+                        : 'bg-brandBlue-600 hover:bg-brandBlue-700 text-white'
+                    }">
+                    ${booked ? '✓ Session Scheduled' : 'Book 30m Session (-0.5h)'}
+                  </button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <!-- Post New Skill Offer -->
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5">
+          <h4 class="font-bold text-sm mb-3">Post Your Skill Barter Offer</h4>
+          <form onsubmit="addBarterListing(event)" class="space-y-3">
+            <div>
+              <label class="block text-xs font-semibold mb-1">Your Name / Alias</label>
+              <input id="barter-user" required placeholder="e.g., Rafi S." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Skill You Can Teach</label>
+              <input id="barter-offer" required placeholder="e.g., JavaScript DOM Basics" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Skill You Want in Return</label>
+              <input id="barter-need" required placeholder="e.g., Spoken Bengali or Physics" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl font-bold text-xs bg-brandYellow-400 hover:bg-brandYellow-500 text-slate-950 transition">
+              Publish Offer (+0.5h Bonus)
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function bookBarterSession(id) {
+  if (state.bookedSessions.includes(id)) {
+    showToast('You already booked this session.', 'info');
+    return;
+  }
+  if (state.timeCredits < 0.5) {
+    showToast('Insufficient Time Credits! Log a taught session first.', 'warn');
+    return;
+  }
+  state.timeCredits = Number((state.timeCredits - 0.5).toFixed(1));
+  state.bookedSessions.push(id);
+  addXP(20, 'barter', 'Booked peer tutoring session');
+  renderCurrentModule();
+}
+
+function earnTeachingCredit() {
+  state.timeCredits = Number((state.timeCredits + 0.5).toFixed(1));
+  addXP(20, 'barter', 'Earned +0.5h Time Credit for peer mentoring');
+  renderCurrentModule();
+}
+
+function addBarterListing(e) {
+  e.preventDefault();
+  const user = document.getElementById('barter-user').value.trim();
+  const offer = document.getElementById('barter-offer').value.trim();
+  const need = document.getElementById('barter-need').value.trim();
+  state.barterListings.unshift({ id: Date.now(), user, offer, need, duration: '30 min', level: 'Peer' });
+  state.timeCredits = Number((state.timeCredits + 0.5).toFixed(1));
+  addXP(25, 'barter', 'Published skill barter listing');
+  renderCurrentModule();
+}
+
+/**
+ * ============================================================================
+ * 07. CODE-BY-DECONSTRUCTION LAB
+ * ============================================================================
+ */
+const CODE_CHALLENGES = [
+  {
+    id: 'bug-counter',
+    title: 'Lab 1: Broken Step Counter Button',
+    bugDesc: 'Clicking "+1" concatenates strings ("01", "011") instead of adding numbers! Fix the JavaScript logic so count becomes 1, 2, 3.',
+    hint: 'Input values or string variables need Number() or numeric initialization (let count = 0 instead of "0").',
+    brokenCode: `<button id="btn" onclick="inc()">Count: <span id="val">0</span></button>
+<script>
+  let count = "0"; // BUG: String instead of Number!
+  function inc() {
+    count = count + 1;
+    document.getElementById("val").textContent = count;
+  }
+<\/script>`,
+    verify: (code) => !code.includes('count = "0"') && (code.includes('count = 0') || code.includes('Number(') || code.includes('parseInt('))
+  },
+  {
+    id: 'bug-discount',
+    title: 'Lab 2: Broken Student Discount Calculator',
+    bugDesc: 'A 20% discount on $100 should return $80, but the formula accidentally adds 20% ($120). Fix the arithmetic operator.',
+    hint: 'Change + to - when subtracting the discount.',
+    brokenCode: `<div id="out">Final Price: $120</div>
+<script>
+  function calcPrice(price, discountRate) {
+    // BUG: Adds discount instead of subtracting
+    return price + (price * discountRate);
+  }
+  document.getElementById("out").textContent = "Final Price: $" + calcPrice(100, 0.2);
+<\/script>`,
+    verify: (code) => code.includes('price - (price * discountRate)') || code.includes('price * (1 - discountRate)')
+  }
+];
+
+let activeUserCode = CODE_CHALLENGES[state.codeChallengeIdx].brokenCode;
+
+function renderCodeLabModule() {
+  const ch = CODE_CHALLENGES[state.codeChallengeIdx] || CODE_CHALLENGES[0];
+  const isSolved = state.solvedChallenges.includes(ch.id);
+
+  return `
+    <div class="space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+        <div>
+          <div class="flex items-center gap-2">
+            <h3 class="font-bold text-base">${ch.title}</h3>
+            ${isSolved ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">✓ Fixed</span>' : ''}
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${ch.bugDesc}</p>
+        </div>
+        <div class="flex gap-2">
+          ${CODE_CHALLENGES.map((c, idx) => `
+            <button onclick="switchCodeChallenge(${idx})"
+              class="px-3 py-1.5 rounded-xl text-xs font-bold ${state.codeChallengeIdx === idx ? 'bg-brandBlue-600 text-white' : 'bg-slate-100 dark:bg-slate-800'}">
+              Lab ${idx + 1}
+            </button>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Editor -->
+        <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 flex flex-col">
+          <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
+            <span class="font-mono">broken-app.html</span>
+            <button onclick="activeUserCode = CODE_CHALLENGES[state.codeChallengeIdx].brokenCode; renderCurrentModule();" class="hover:text-white">Reset Code</button>
+          </div>
+          <textarea id="code-editor-box" rows="10" oninput="activeUserCode = this.value"
+            class="w-full flex-1 p-3.5 rounded-xl bg-slate-950 text-brandYellow-300 font-mono text-xs leading-relaxed border border-slate-800 focus:outline-none focus:border-brandBlue-500">${activeUserCode}</textarea>
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+            <span class="text-[11px] text-slate-400">💡 Hint: ${ch.hint}</span>
+            <button onclick="runAndVerifyCode()" class="px-4 py-2 rounded-xl font-bold text-xs bg-brandYellow-400 hover:bg-brandYellow-500 text-slate-950 transition">
+              ▶ Run & Verify Fix
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Sandbox Preview -->
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 flex flex-col">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Live App Preview</div>
+          <iframe id="code-preview-frame" sandbox="allow-scripts" class="w-full flex-1 min-h-[220px] rounded-xl bg-white border border-slate-200"></iframe>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function switchCodeChallenge(idx) {
+  state.codeChallengeIdx = idx;
+  activeUserCode = CODE_CHALLENGES[idx].brokenCode;
+  saveState();
+  renderCurrentModule();
+}
+
+function updateCodePreviewFrame() {
+  const frame = document.getElementById('code-preview-frame');
+  if (!frame) return;
+  frame.srcdoc = `<!DOCTYPE html><html><body style="font-family:Inter,sans-serif;padding:20px;">${activeUserCode}</body></html>`;
+}
+
+function runAndVerifyCode() {
+  updateCodePreviewFrame();
+  const ch = CODE_CHALLENGES[state.codeChallengeIdx];
+  if (ch.verify(activeUserCode)) {
+    if (!state.solvedChallenges.includes(ch.id)) {
+      state.solvedChallenges.push(ch.id);
+      addXP(30, 'codelab', 'Deconstructed and fixed broken app!');
+    } else {
+      showToast('Verified! Bug remains fixed.', 'success');
+    }
+    renderCurrentModule();
+  } else {
+    showToast('Preview updated, but the bug condition is still detected. Check the hint!', 'warn');
+  }
+}
+
+/**
+ * ============================================================================
+ * 08. DOCUMENTARY-DRIVEN CURRENT AFFAIRS CLASSROOM
+ * ============================================================================
+ */
+const AFFAIRS_TOPICS = [
+  {
+    id: 'climate-econ',
+    title: 'Delta Resilience & Climate Adaptation Economics',
+    tag: 'Climate & Geopolitics',
+    summary: 'Low-lying river deltas like the Ganges-Brahmaputra face rising salinity and monsoon volatility. Investing $1 in resilient embankments, salt-tolerant crops, and early-warning systems yields $4–$7 in avoided economic loss.',
+    chartTitle: 'Return on $1B Climate Adaptation Investment (USD Billions)',
+    bars: [
+      { label: 'Early Warning Systems', val: 9.2 },
+      { label: 'Salt-Tolerant Agriculture', val: 6.4 },
+      { label: 'Mangrove & Embankments', val: 5.1 },
+      { label: 'Urban Drainage Upgrades', val: 3.8 }
+    ],
+    question: 'According to the explainer data, which adaptation intervention yields the highest return per dollar?',
+    options: ['Urban Drainage Upgrades', 'Early Warning Systems', 'Mangrove & Embankments'],
+    correctIdx: 1
+  },
+  {
+    id: 'supply-chains',
+    title: 'Semiconductors & Global Supply Chain Chokepoints',
+    tag: 'Global Economics',
+    summary: 'Modern smartphones and EVs depend on hyper-specialized manufacturing nodes across East Asia, Europe, and North America—making supply chain diversification a top industrial priority.',
+    chartTitle: 'Global Wafer Fabrication Capacity Share (%)',
+    bars: [
+      { label: 'East Asia (TW/KR/JP/CN)', val: 74 },
+      { label: 'North America', val: 12 },
+      { label: 'Europe', val: 9 },
+      { label: 'Rest of World', val: 5 }
+    ],
+    question: 'What percentage of global wafer fabrication capacity is concentrated in East Asia?',
+    options: ['45%', '74%', '12%'],
+    correctIdx: 1
+  }
+];
+
+function renderAffairsModule() {
+  const topic = AFFAIRS_TOPICS[state.affairsTopicIdx] || AFFAIRS_TOPICS[0];
+  const maxVal = Math.max(...topic.bars.map(b => b.val));
+
+  return `
+    <div class="space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+        <div>
+          <span class="text-xs font-bold text-brandBlue-600 dark:text-brandYellow-400">${topic.tag}</span>
+          <h3 class="font-extrabold text-base">${topic.title}</h3>
+        </div>
+        <div class="flex gap-2">
+          ${AFFAIRS_TOPICS.map((t, idx) => `
+            <button onclick="state.affairsTopicIdx=${idx}; saveState(); renderCurrentModule();"
+              class="px-3.5 py-2 rounded-xl text-xs font-bold ${state.affairsTopicIdx === idx ? 'bg-brandBlue-600 text-white' : 'bg-slate-100 dark:bg-slate-800'}">
+              Briefing ${idx + 1}
+            </button>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Documentary Narrative + Interactive SVG Chart -->
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 space-y-5">
+          <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">${topic.summary}</p>
+
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+            <div class="text-xs font-bold mb-3">${topic.chartTitle}</div>
+            <svg viewBox="0 0 420 175" class="w-full h-auto">
+              ${topic.bars.map((b, i) => {
+                const y = 12 + i * 40;
+                const barW = (b.val / maxVal) * 220;
+                return `
+                  <g>
+                    <text x="0" y="${y + 15}" fill="currentColor" class="text-[11px] fill-slate-700 dark:fill-slate-300 font-semibold">${b.label}</text>
+                    <rect x="155" y="${y}" width="${barW}" height="22" rx="6" fill="${i === 0 ? '#facc15' : '#2563eb'}" />
+                    <text x="${162 + barW}" y="${y + 15}" class="text-[11px] font-bold fill-slate-800 dark:fill-slate-100">${b.val}</text>
+                  </g>
+                `;
+              }).join('')}
+            </svg>
+          </div>
+        </div>
+
+        <!-- Comprehension Check -->
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-brandBlue-50 dark:bg-brandBlue-900/40 text-brandBlue-700 dark:text-brandYellow-300">Data Literacy Check</span>
+            <h4 class="font-bold text-base mt-3 mb-4">${topic.question}</h4>
+            <div class="space-y-2.5">
+              ${topic.options.map((opt, idx) => `
+                <button onclick="answerAffairsQuiz(${idx})"
+                  class="w-full text-left p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-brandBlue-600 dark:hover:border-brandYellow-400 text-sm font-medium transition">
+                  ${String.fromCharCode(65 + idx)}. ${opt}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+          <div class="mt-6 text-xs text-slate-500 dark:text-slate-400">
+            Completed Briefings: <strong>${state.affairsCompleted.length}/${AFFAIRS_TOPICS.length}</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function answerAffairsQuiz(choiceIdx) {
+  const topic = AFFAIRS_TOPICS[state.affairsTopicIdx];
+  if (choiceIdx === topic.correctIdx) {
+    if (!state.affairsCompleted.includes(topic.id)) {
+      state.affairsCompleted.push(topic.id);
+    }
+    addXP(25, 'affairs', 'Correct data comprehension check!');
+    renderCurrentModule();
+  } else {
+    showToast('Inspect the SVG chart values closely and try again!', 'warn');
+  }
+}
+
+/**
+ * ============================================================================
+ * 09. GAMIFIED EXAM & ENTRANCE PREP ARENA
+ * ============================================================================
+ */
+const ARENA_QUESTIONS = [
+  { cat: 'Physics', q: 'If net external force on a moving object is zero, its velocity:', opts: ['Increases linearly', 'Remains constant', 'Drops to zero immediately'], ans: 1 },
+  { cat: 'Logic', q: 'All rectangles are parallelograms. All squares are rectangles. Therefore:', opts: ['All parallelograms are squares', 'All squares are parallelograms', 'No squares are parallelograms'], ans: 1 },
+  { cat: 'General', q: 'Which gas makes up approximately 78% of Earth’s atmosphere?', opts: ['Oxygen', 'Carbon Dioxide', 'Nitrogen'], ans: 2 },
+  { cat: 'Physics', q: 'What is the SI unit of electrical resistance?', opts: ['Ohm (Ω)', 'Volt (V)', 'Ampere (A)'], ans: 0 }
+];
+
+let arenaMatch = { qIdx: 0, playerScore: 0, rivalScore: 0 };
+
+function renderArenaModule() {
+  const q = ARENA_QUESTIONS[arenaMatch.qIdx % ARENA_QUESTIONS.length];
+  return `
+    <div class="space-y-6">
+      <!-- 1v1 Live Scoreboard -->
+      <div class="rounded-2xl p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+        <div class="flex items-center justify-between text-xs font-extrabold mb-2">
+          <span class="text-brandBlue-600 dark:text-brandYellow-400">YOU: ${arenaMatch.playerScore} pts (Streak: ${state.arenaStats.streak}🔥)</span>
+          <span class="text-rose-500">RIVAL BOT: ${arenaMatch.rivalScore} pts</span>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+            <div class="h-full bg-brandBlue-600 transition-all" style="width: ${Math.min(100, arenaMatch.playerScore * 20)}%"></div>
+          </div>
+          <div class="h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+            <div class="h-full bg-rose-500 transition-all" style="width: ${Math.min(100, arenaMatch.rivalScore * 20)}%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Question Duel Card -->
+        <div class="lg:col-span-2 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-3">
+            <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-brandYellow-400/20 text-brandBlue-800 dark:text-brandYellow-300">Category: ${q.cat}</span>
+            <span class="text-xs text-slate-400">Round ${arenaMatch.qIdx + 1}</span>
+          </div>
+          <h3 class="text-lg font-extrabold mb-5">${q.q}</h3>
+          <div class="space-y-2.5">
+            ${q.opts.map((opt, idx) => `
+              <button onclick="submitArenaAnswer(${idx})"
+                class="w-full text-left p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-brandBlue-50 dark:hover:bg-slate-800 hover:border-brandBlue-600 text-sm font-semibold transition">
+                ${opt}
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Mistake Analytics -->
+          <div class="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="font-bold text-slate-500">Mistake Pattern Tracker:</span>
+            <div class="flex gap-2">
+              ${Object.entries(state.arenaStats.mistakes).map(([k, v]) => `
+                <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800">${k}: <strong>${v}</strong></span>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+
+        <!-- Crowdsourced Mnemonic Vault -->
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 flex flex-col justify-between space-y-4">
+          <div>
+            <h4 class="font-bold text-sm mb-2">Memory & Mnemonic Vault</h4>
+            <div class="space-y-2.5 max-h-56 overflow-y-auto pr-1">
+              ${state.mnemonics.map(m => `
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 text-xs">
+                  <div class="font-bold text-brandBlue-600 dark:text-brandYellow-400">${m.topic}</div>
+                  <div class="text-slate-600 dark:text-slate-300 mt-1">${m.tip}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <form onsubmit="addMnemonicTip(event)" class="space-y-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+            <input id="mnem-topic" required placeholder="Subject / Topic" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+            <input id="mnem-tip" required placeholder="Your memory trick..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+            <button type="submit" class="w-full py-2 rounded-xl font-bold text-xs bg-brandBlue-600 text-white hover:bg-brandBlue-700 transition">
+              + Save Mnemonic
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function submitArenaAnswer(idx) {
+  const q = ARENA_QUESTIONS[arenaMatch.qIdx % ARENA_QUESTIONS.length];
+  const rivalHit = Math.random() > 0.45 ? 1 : 0;
+  arenaMatch.rivalScore += rivalHit;
+
+  if (idx === q.ans) {
+    arenaMatch.playerScore += 1;
+    state.arenaStats.streak += 1;
+    addXP(20, 'arena', `Correct! Streak ${state.arenaStats.streak}x`);
+  } else {
+    state.arenaStats.streak = 0;
+    state.arenaStats.mistakes[q.cat] = (state.arenaStats.mistakes[q.cat] || 0) + 1;
+    saveState();
+    showToast(`Missed ${q.cat} question — logged to Mistake Tracker.`, 'warn');
+  }
+  arenaMatch.qIdx += 1;
+  renderCurrentModule();
+}
+
+function addMnemonicTip(e) {
+  e.preventDefault();
+  const topic = document.getElementById('mnem-topic').value.trim();
+  const tip = document.getElementById('mnem-tip').value.trim();
+  state.mnemonics.unshift({ topic, tip });
+  addXP(15, 'arena', 'Added mnemonic to vault');
+  renderCurrentModule();
+}
+
+/**
+ * ============================================================================
+ * 10. PERSONAL KNOWLEDGE & SYLLABUS SYNTHESIZER
+ * ============================================================================
+ */
+let flippedCardIndices = {};
+
+function renderSynthesizerModule() {
+  return `
+    <div class="space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Raw Notes Input -->
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 flex flex-col">
+          <h3 class="font-bold text-base mb-1">Raw Lecture Notes / Syllabus Text</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Paste any study notes below to auto-extract a concept map and active-recall flashcards.</p>
+          <textarea id="synth-notes-input" rows="7"
+            oninput="state.rawNotes = this.value; saveState();"
+            class="w-full flex-1 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs leading-relaxed focus:outline-none focus:border-brandBlue-600">${state.rawNotes}</textarea>
+          <button onclick="synthesizeNotes()" class="mt-4 w-full py-3 rounded-xl font-bold text-xs bg-brandBlue-600 hover:bg-brandBlue-700 text-white transition">
+            🧠 Synthesize Concept Map & Flashcards
+          </button>
+        </div>
+
+        <!-- Visual Concept Map SVG -->
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5">
+          <h3 class="font-bold text-base mb-2">Auto-Generated Concept Node Graph</h3>
+          <div class="rounded-xl bg-slate-950 p-3 border border-slate-800">
+            <svg viewBox="0 0 440 230" class="w-full h-auto">
+              ${state.synthesizedNodes.slice(1, 6).map((node, i) => {
+                const angle = (i / Math.max(1, state.synthesizedNodes.slice(1, 6).length)) * Math.PI * 2 - Math.PI / 2;
+                const nx = 220 + Math.cos(angle) * 145;
+                const ny = 115 + Math.sin(angle) * 78;
+                return `
+                  <line x1="220" y1="115" x2="${nx}" y2="${ny}" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="3 3" />
+                  <rect x="${nx - 54}" y="${ny - 14}" width="108" height="28" rx="8" fill="#1e293b" stroke="#facc15" stroke-width="1.2" />
+                  <text x="${nx}" y="${ny + 4}" text-anchor="middle" fill="#f8fafc" font-size="10" font-weight="700">${node.slice(0, 16)}</text>
+                `;
+              }).join('')}
+              <!-- Central Hub Node -->
+              <rect x="155" y="97" width="130" height="36" rx="12" fill="#2563eb" stroke="#facc15" stroke-width="2" />
+              <text x="220" y="119" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">${(state.synthesizedNodes[0] || 'Core Topic').slice(0, 18)}</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Flashcards & 7-Day Revision Checklist -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5">
+          <h4 class="font-bold text-sm mb-3">Auto-Generated Flip Flashcards (Click to Flip)</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${state.synthesizedCards.map((c, idx) => {
+              const flipped = !!flippedCardIndices[idx];
+              return `
+                <div onclick="flippedCardIndices[${idx}] = !flippedCardIndices[${idx}]; renderCurrentModule();"
+                  class="cursor-pointer p-4 rounded-xl border transition min-h-[110px] flex flex-col justify-between ${
+                    flipped
+                      ? 'bg-brandBlue-600 text-white border-brandBlue-500'
+                      : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'
+                  }">
+                  <span class="text-[10px] font-bold uppercase tracking-wider opacity-75">${flipped ? 'Answer' : 'Question'}</span>
+                  <p class="text-xs font-bold leading-relaxed my-1">${flipped ? c.a : c.q}</p>
+                  <span class="text-[10px] opacity-70">Tap to flip</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5">
+          <h4 class="font-bold text-sm mb-3">7-Day Spaced Revision Plan</h4>
+          <div class="space-y-2.5">
+            ${state.revisionChecklist.map((item, idx) => `
+              <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 cursor-pointer text-xs">
+                <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleRevisionDay(${idx})" class="mt-0.5 accent-brandBlue-600" />
+                <span class="${item.done ? 'line-through text-slate-400' : 'font-medium'}"><strong>${item.day}:</strong> ${item.task}</span>
+              </label>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function synthesizeNotes() {
+  const text = document.getElementById('synth-notes-input').value.trim();
+  if (!text) return;
+  state.rawNotes = text;
+
+  // Extract capitalized terms & frequent meaningful nouns
+  const words = text.replace(/[^a-zA-Z0-9\s-]/g, '').split(/\s+/).filter(w => w.length > 4);
+  const unique = [...new Set(words.map(w => w[0].toUpperCase() + w.slice(1).toLowerCase()))];
+  state.synthesizedNodes = unique.slice(0, 6);
+  if (state.synthesizedNodes.length === 0) state.synthesizedNodes = ['Core Concept', 'Key Idea 1', 'Key Idea 2'];
+
+  // Split into sentences to build Q&A flashcards
+  const sentences = text.split(/[.!?]+/).map(s => s.trim()).filter(s => s.length > 15);
+  state.synthesizedCards = sentences.slice(0, 4).map((s, i) => ({
+    q: `Explain key concept #${i + 1} regarding "${state.synthesizedNodes[i % state.synthesizedNodes.length]}":`,
+    a: s + '.'
+  }));
+  flippedCardIndices = {};
+  addXP(25, 'synthesizer', 'Synthesized notes into concept map & cards');
+  renderCurrentModule();
+}
+
+function toggleRevisionDay(idx) {
+  state.revisionChecklist[idx].done = !state.revisionChecklist[idx].done;
+  if (state.revisionChecklist[idx].done) addXP(10, 'synthesizer', 'Completed spaced revision milestone');
+  else saveState();
+  renderCurrentModule();
+}
+
+/**
+ * ============================================================================
+ * MAIN RENDER DISPATCHER & INITIALIZATION
+ * ============================================================================
+ */
+function renderCurrentModule() {
+  const container = document.getElementById('app-content');
+  const mod = state.activeModule;
+
+  switch (mod) {
+    case 'maps': container.innerHTML = renderMapsModule(); break;
+    case 'offline': container.innerHTML = renderOfflineModule(); break;
+    case 'socratic': container.innerHTML = renderSocraticModule(); break;
+    case 'sandbox':
+      container.innerHTML = renderSandboxModule();
+      requestAnimationFrame(drawSandboxCanvas);
+      break;
+    case 'bilingual': container.innerHTML = renderBilingualModule(); break;
+    case 'barter': container.innerHTML = renderBarterModule(); break;
+    case 'codelab':
+      container.innerHTML = renderCodeLabModule();
+      requestAnimationFrame(updateCodePreviewFrame);
+      break;
+    case 'affairs': container.innerHTML = renderAffairsModule(); break;
+    case 'arena': container.innerHTML = renderArenaModule(); break;
+    case 'synthesizer': container.innerHTML = renderSynthesizerModule(); break;
+    default: container.innerHTML = renderDashboard(); break;
+  }
+}
+
+window.addEventListener('resize', () => {
+  if (state.activeModule === 'sandbox') drawSandboxCanvas();
+});
+
+window.onload = function () {
+  applyTheme();
+  renderNavigation();
+  renderCurrentModule();
+  updateGlobalUI();
+
+  document.getElementById('mobile-menu-btn').addEventListener('click', () => toggleSidebar(true));
+  document.getElementById('close-sidebar-btn').addEventListener('click', () => toggleSidebar(false));
+  document.getElementById('theme-toggle-desktop').addEventListener('click', toggleTheme);
+  document.getElementById('theme-toggle-mobile').addEventListener('click', toggleTheme);
+};
+</script>
+</body>
+</html>
